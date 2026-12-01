@@ -21,6 +21,12 @@ kotlin {
             executable()
         }
     }
+
+	sourceSets {
+        commonMain.dependencies {
+            implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
+        }
+    }
 }
 
 tasks.withType<Wrapper> {

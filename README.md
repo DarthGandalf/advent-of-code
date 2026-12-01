@@ -12,3 +12,4 @@ Year | Language
 2023 | Raku
 2024 | Rust
 2025 | Python
+2026 | Kotlin
