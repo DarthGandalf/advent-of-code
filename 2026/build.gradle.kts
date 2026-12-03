@@ -1,8 +1,9 @@
 // build.gradle.kts
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.gradle.jvm.tasks.Jar
 
 plugins {
-    kotlin("multiplatform") version "2.4.21"
+    kotlin("multiplatform") version "2.5.0"
 }
 
 repositories {
@@ -15,6 +16,11 @@ kotlin {
     // macosArm64()    // on macOS
     linuxX64() // on Linux
     // mingwX64()   // on Windows
+	jvm {
+		mainRun {
+				mainClass.set("HelloKt")
+		}
+	}
 
     targets.withType<KotlinNativeTarget>().configureEach {
         binaries {
@@ -29,7 +35,29 @@ kotlin {
     }
 }
 
-tasks.withType<Wrapper> {
+/*tasks.withType<Wrapper> {
     gradleVersion = "9.7.0"
     distributionType = Wrapper.DistributionType.BIN
+}*/
+
+tasks.register<Jar>("jvmFatJar") {
+    archiveFileName.set("aoc.jar")
+
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    manifest {
+        attributes["Main-Class"] = "HelloKt"
+    }
+
+    from(kotlin.jvm().compilations["main"].output)
+
+    dependsOn(kotlin.jvm().compilations["main"].compileTaskProvider)
+
+    from(configurations["jvmRuntimeClasspath"].map {
+        if (it.isDirectory) it else zipTree(it)
+    })
+}
+
+tasks.named("build") {
+    dependsOn("jvmFatJar")
 }
