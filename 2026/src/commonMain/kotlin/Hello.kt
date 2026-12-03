@@ -84,6 +84,47 @@ fun day2(input: String) {
 	println(solve2(input))
 }
 
+fun solve3(input: String): Pair<Int, Int> {
+	val L = input.trim().lines()
+	val N = L.size
+	var result = 0
+	for (s in 1..N-1) {
+		for (y in 0..N-s-1) {
+			val top = L[y]
+			val bottom = L[y+s]
+			for (x in 0..N-s-1) {
+				if (top[x] == '#' && top[x+s] == '#' && bottom[x] == '#' && bottom[x+s] == '#') {
+					result++
+				}
+			}
+		}
+	}
+
+	var result2 = result
+	for (y1 in 0..N-2) {
+		for (x1 in 1..N-1) {
+			if (L[y1][x1] != '#') continue
+			for (y2 in y1+1..N-1) {
+				for (x2 in 0..x1-1) {
+					if (L[y2][x2] != '#') continue
+					val dy = y2 - y1
+					val dx = x1 - x2
+					if (L.elementAtOrNull(y1+dx)?.elementAtOrNull(x1+dy) != '#') continue
+					if (L.elementAtOrNull(y2+dx)?.elementAtOrNull(x2+dy) != '#') continue
+					result2++
+				}
+			}
+		}
+	}
+	return Pair(result, result2)
+}
+
+fun day3(input: String) {
+	println(solve3("#..#\n....\n....\n#..#\n"))
+	println(solve3(".#...\n....#\n.....\n#....\n...#.\n"))
+	println(solve3(input))
+}
+
 fun main(args: Array<String>) {
 	val day = args.getOrNull(0)?.toIntOrNull() ?: error("usage: 2026.kexe <day>")
 
@@ -97,5 +138,6 @@ fun main(args: Array<String>) {
 	when (day) {
 		1 -> day1(content)
 		2 -> day2(content)
+		3 -> day3(content)
 	}
 }
