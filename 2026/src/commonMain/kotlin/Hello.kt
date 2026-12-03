@@ -3,6 +3,30 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.buffered
 import kotlinx.io.readString
 
+interface DaySolver {
+	fun parse(input: String)
+	fun part1(): Any
+	fun part2(): Any
+}
+
+/*class Day1 : DaySolver {
+	val m = mutableMapOf<ULong, Int>()
+	override fun parse(input: String) {
+		for (line in input.trim().lines()) {
+			val num = line.toULong()
+			this.m[num] = this.m.getOrPut(num) { 0 } + 1
+		}
+	}
+	override fun part1(): Any {
+		val max = this.m.entries.sortedByDescending { it.value }.take(3).map { it.key }
+		return max.reduce { x: ULong, y: ULong -> x * y }
+	}
+	override fun part2(): Any {
+		val min = this.m.entries.sorted { it.value }.take(3).map { it.key }
+		return min.reduce { x: ULong, y: ULong -> x * y }
+	}
+}*/
+
 fun day1(input: String) {
 	val m = mutableMapOf<ULong, Int>()
 	for (line in input.trim().lines()) {
