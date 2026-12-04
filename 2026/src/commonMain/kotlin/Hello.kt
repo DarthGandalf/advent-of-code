@@ -125,6 +125,51 @@ fun day3(input: String) {
 	println(solve3(input))
 }
 
+fun solve4line1(input: String): Int {
+	for (size in 1..input.length) {
+		var eligible = true
+		for (i in 0..size-1) {
+			var instruction = '?'
+			var j = i
+			while (j < input.length) {
+				if (input[j] == '?') {
+				} else if (instruction == '?') {
+					instruction = input[j]
+				} else if (instruction != input[j]) {
+					eligible = false
+					break
+				}
+				j += size
+			}
+			if (!eligible) break
+		}
+		if (eligible) {
+			return size
+		}
+	}
+	return input.length
+}
+
+fun day4(input: String) {
+	println(solve4line1("rgbrgbrgbr"))
+	println(solve4line1("?rv"))
+	println(solve4line1("o??v???y"))
+	println(solve4line1("??bg?v??"))
+	println(solve4line1("??b?????"))
+	println(solve4line1("???"))
+
+	val list = input.trim().lines()
+	var result = 0
+	for (line in list) {
+		result += solve4line1(line)
+	}
+	println(result)
+	println("===")
+
+	println(solve4line1("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"))
+	println(solve4line1(list.joinToString("")))
+}
+
 fun main(args: Array<String>) {
 	val day = args.getOrNull(0)?.toIntOrNull() ?: error("usage: 2026.kexe <day>")
 
@@ -139,5 +184,7 @@ fun main(args: Array<String>) {
 		1 -> day1(content)
 		2 -> day2(content)
 		3 -> day3(content)
+		4 -> day4(content)
+		else -> println("unknown day")
 	}
 }
