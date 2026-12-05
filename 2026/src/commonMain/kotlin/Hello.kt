@@ -16,17 +16,15 @@ fun main(args: Array<String>) {
 		.use { it.readString() }
 		.trim()
 
-	val solver: DaySolver = when (day) {
-		1 -> Day1()
-		2 -> Day2()
-		3 -> Day3()
-		4 -> Day4()
-		5 -> Day5()
-		else -> {
-			println("unknown day")
-			return
-		}
-	}
+	val solvers = listOf(
+		::Day1,
+		::Day2,
+		::Day3,
+		::Day4,
+		::Day5,
+	)
+
+	val solver = solvers[day - 1]?.invoke() ?: error("unknown day $day")
 
 	println("Day $day")
 	solver.test()
