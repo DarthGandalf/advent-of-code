@@ -14,6 +14,11 @@ abstract class DaySolver {
 		this.parse(input)
 		return this
 	}
+	fun parts(): Pair<Any, Any> {
+		val p1 = part1()
+		val p2 = part2()
+		return Pair(p1, p2)
+	}
 }
 
 class Day1 : DaySolver() {
@@ -84,132 +89,143 @@ class Day2 : DaySolver() {
 	}
 }
 
-fun solve3(input: String): Pair<Int, Int> {
-	val L = input.trim().lines()
-	val N = L.size
-	var result = 0
-	for (s in 1..N-1) {
-		for (y in 0..N-s-1) {
-			val top = L[y]
-			val bottom = L[y+s]
-			for (x in 0..N-s-1) {
-				if (top[x] == '#' && top[x+s] == '#' && bottom[x] == '#' && bottom[x+s] == '#') {
-					result++
+class Day3 : DaySolver() {
+	var L: List<String> = listOf()
+	override fun parse(input: String) {
+		this.L = input.lines()
+	}
+	var result1 = 0
+	override fun part1(): Any {
+		val N = L.size
+		var result = 0
+		for (s in 1..N-1) {
+			for (y in 0..N-s-1) {
+				val top = L[y]
+				val bottom = L[y+s]
+				for (x in 0..N-s-1) {
+					if (top[x] == '#' && top[x+s] == '#' && bottom[x] == '#' && bottom[x+s] == '#') {
+						result++
+					}
 				}
 			}
 		}
+		result1 = result
+		return result
 	}
-
-	var result2 = result
-	for (y1 in 0..N-2) {
-		for (x1 in 1..N-1) {
-			if (L[y1][x1] != '#') continue
-			for (y2 in y1+1..N-1) {
-				for (x2 in 0..x1-1) {
-					if (L[y2][x2] != '#') continue
-					val dy = y2 - y1
-					val dx = x1 - x2
-					if (L.elementAtOrNull(y1+dx)?.elementAtOrNull(x1+dy) != '#') continue
-					if (L.elementAtOrNull(y2+dx)?.elementAtOrNull(x2+dy) != '#') continue
-					result2++
+	override fun part2(): Any {
+		val N = L.size
+		var result2 = result1
+		for (y1 in 0..N-2) {
+			for (x1 in 1..N-1) {
+				if (L[y1][x1] != '#') continue
+				for (y2 in y1+1..N-1) {
+					for (x2 in 0..x1-1) {
+						if (L[y2][x2] != '#') continue
+						val dy = y2 - y1
+						val dx = x1 - x2
+						if (L.elementAtOrNull(y1+dx)?.elementAtOrNull(x1+dy) != '#') continue
+						if (L.elementAtOrNull(y2+dx)?.elementAtOrNull(x2+dy) != '#') continue
+						result2++
+					}
 				}
 			}
 		}
+		return result2
 	}
-	return Pair(result, result2)
+	override fun test() {
+		println(Day3().parseAnd("#..#\n....\n....\n#..#").parts())
+		println(Day3().parseAnd(".#...\n....#\n.....\n#....\n...#.").parts())
+	}
 }
 
-fun day3(input: String) {
-	println(solve3("#..#\n....\n....\n#..#\n"))
-	println(solve3(".#...\n....#\n.....\n#....\n...#.\n"))
-	println(solve3(input))
-}
-
-fun solve4line1(input: String): Int {
-	for (size in 1..input.length) {
-		var eligible = true
-		for (i in 0..size-1) {
-			var instruction = '?'
-			var j = i
-			while (j < input.length) {
-				if (input[j] == '?') {
-				} else if (instruction == '?') {
-					instruction = input[j]
-				} else if (instruction != input[j]) {
-					eligible = false
-					break
+class Day4: DaySolver() {
+	var input: List<String> = listOf()
+	override fun parse(input: String) {
+		this.input = input.lines()
+	}
+	fun solve4line1(input: String): Int {
+		for (size in 1..input.length) {
+			var eligible = true
+			for (i in 0..size-1) {
+				var instruction = '?'
+				var j = i
+				while (j < input.length) {
+					if (input[j] == '?') {
+					} else if (instruction == '?') {
+						instruction = input[j]
+					} else if (instruction != input[j]) {
+						eligible = false
+						break
+					}
+					j += size
 				}
-				j += size
+				if (!eligible) break
 			}
-			if (!eligible) break
+			if (eligible) {
+				return size
+			}
 		}
-		if (eligible) {
-			return size
+		return input.length
+	}
+	override fun part1(): Any {
+		var result = 0
+		for (line in input) {
+			result += solve4line1(line)
 		}
+		return result
 	}
-	return input.length
-}
-
-fun day4(input: String) {
-	println(solve4line1("rgbrgbrgbr"))
-	println(solve4line1("?rv"))
-	println(solve4line1("o??v???y"))
-	println(solve4line1("??bg?v??"))
-	println(solve4line1("??b?????"))
-	println(solve4line1("???"))
-
-	val list = input.trim().lines()
-	var result = 0
-	for (line in list) {
-		result += solve4line1(line)
+	override fun part2(): Any = solve4line1(input.joinToString(""))
+	override fun test() {
+		println(solve4line1("rgbrgbrgbr"))
+		println(solve4line1("?rv"))
+		println(solve4line1("o??v???y"))
+		println(solve4line1("??bg?v??"))
+		println(solve4line1("??b?????"))
+		println(solve4line1("???"))
+		println(solve4line1("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"))
 	}
-	println(result)
-	println("===")
-
-	println(solve4line1("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"))
-	println(solve4line1(list.joinToString("")))
 }
 
-fun solve5(input: String) {
-}
-
-fun day5(input: String) {
-	println(solve5("[9] [*9] [/2] [1->9] [oct] [bksp]"))
-}
+/*class Day5: DaySolver() {
+	override fun test() {
+		"[9] [*9] [/2] [1->9] [oct] [bksp]"
+	}
+}*/
 
 fun main(args: Array<String>) {
 	val day = args.getOrNull(0)?.toIntOrNull() ?: error("usage: 2026.kexe <day>")
 
 	val path = Path("input/day$day.txt")
 
-	val content = SystemFileSystem
+	val input = SystemFileSystem
 		.source(path)
 		.buffered()
 		.use { it.readString() }
+		.trim()
 
-	var solver: DaySolver? = null
-
-	when (day) {
-		1 -> solver = Day1()
-		2 -> solver = Day2()
-		3 -> day3(content)
-		4 -> day4(content)
-		5 -> day5(content)
-		else -> println("unknown day")
+	val solver: DaySolver = when (day) {
+		1 -> Day1()
+		2 -> Day2()
+		3 -> Day3()
+		4 -> Day4()
+		else -> {
+			println("unknown day")
+			return
+		}
 	}
 
 	println("Day $day")
-	solver?.test()
+	solver.test()
 	val parse = measureTime {
-		solver?.parse(content.trim())
+		solver.parse(input)
 	}
 	println("Parsed ($parse)")
 	val result1 = measureTimedValue {
-		solver?.part1()
+		solver.part1()
 	}
 	println("Part 1: ${result1.value} (${result1.duration})")
 	val result2 = measureTimedValue {
-		solver?.part2()
+		solver.part2()
 	}
 	println("Part 2: ${result2.value} (${result2.duration})")
 }
