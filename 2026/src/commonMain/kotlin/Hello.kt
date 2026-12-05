@@ -209,22 +209,27 @@ class Day5: DaySolver() {
 			}
 		}
 	}
+	fun press(state: Int, b: Button): Int {
+		val newState = when (b) {
+			is Append -> state * 10 + b.x
+			is Multiply -> state * b.x
+			is Divide -> state / b.x
+			is Replace -> "$state".replace(b.src, b.dst).toInt()
+			is Octal -> state.toString(8).toInt()
+			is Backspace -> state / 10
+		}
+		if (newState < 10000) {
+			return newState
+		}
+		return state
+	}
 	fun step(visited: MutableSet<Int>, currentSet: Set<Int>): Set<Int> {
 		val newSet = mutableSetOf<Int>()
 		for (state in currentSet) {
 			for (b in buttons) {
-				val newState = when (b) {
-					is Append -> state * 10 + b.x
-					is Multiply -> state * b.x
-					is Divide -> state / b.x
-					is Replace -> "$state".replace(b.src, b.dst).toInt()
-					is Octal -> state.toString(8).toInt()
-					is Backspace -> state / 10
-				}
-				if (newState < 10000) {
-					visited.add(newState)
-					newSet.add(newState)
-				}
+				val newState = press(state, b)
+				visited.add(newState)
+				newSet.add(newState)
 			}
 		}
 		return newSet.toSet()
@@ -241,12 +246,17 @@ class Day5: DaySolver() {
 	}
 	override fun part2(): Any {
 		val visited = mutableSetOf(0)
-		var currentSet = setOf(0)
+		val q = mutableSetOf(0)
 
-		while (true) {
-			var oldSize = currentSet.size
-			currentSet = step(visited, currentSet)
-			if (currentSet.size == oldSize) break
+		while (!q.isEmpty()) {
+			val state = q.first()
+			q.remove(state)
+			for (b in buttons) {
+				val newState = press(state, b)
+				if (newState in visited) continue
+				visited.add(newState)
+				q.add(newState)
+			}
 		}
 
 		return visited.sum()
