@@ -2,17 +2,24 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.buffered
 import kotlinx.io.readString
+import kotlin.time.measureTime
+import kotlin.time.measureTimedValue
 
-interface DaySolver {
-	fun parse(input: String)
-	fun part1(): Any
-	fun part2(): Any
+abstract class DaySolver {
+	abstract fun parse(input: String)
+	abstract fun part1(): Any
+	abstract fun part2(): Any
+	open fun test() {}
+	fun parseAnd(input: String): DaySolver {
+		this.parse(input)
+		return this
+	}
 }
 
-/*class Day1 : DaySolver {
+class Day1 : DaySolver() {
 	val m = mutableMapOf<ULong, Int>()
 	override fun parse(input: String) {
-		for (line in input.trim().lines()) {
+		for (line in input.lines()) {
 			val num = line.toULong()
 			this.m[num] = this.m.getOrPut(num) { 0 } + 1
 		}
@@ -22,66 +29,59 @@ interface DaySolver {
 		return max.reduce { x: ULong, y: ULong -> x * y }
 	}
 	override fun part2(): Any {
-		val min = this.m.entries.sorted { it.value }.take(3).map { it.key }
+		val min = this.m.entries.sortedBy { it.value }.take(3).map { it.key }
 		return min.reduce { x: ULong, y: ULong -> x * y }
 	}
-}*/
-
-fun day1(input: String) {
-	val m = mutableMapOf<ULong, Int>()
-	for (line in input.trim().lines()) {
-		val num = line.toULong()
-		m[num] = m.getOrPut(num) { 0 } + 1
-	}
-	val max = m.entries.sortedByDescending { it.value }.take(3).map { it.key }
-	println(max.reduce { x: ULong, y: ULong -> x * y })
-	val min = m.entries.sortedBy { it.value }.take(3).map { it.key }
-	println(min.reduce { x: ULong, y: ULong -> x * y })
 }
 
-fun solve2(input: String): Pair<Int, Int> {
+class Day2 : DaySolver() {
+	var input: String = ""
+	override fun parse(input: String) {
+		this.input = input
+	}
 	val map = mapOf('r' to 0, 'o' to 1, 'y' to 2, 'g' to 3, 'b' to 4, 'v' to 5)
-	var pos = 0
-	for (c in input.trim()) {
-		val wanted = map.getValue(c)
-		do {
-			pos++
-		} while ((pos - wanted + 6)%6 != 0)
-	}
-
-	var pos2 = 0
-	val exists = mutableSetOf<Char>()
-	for (c in input.trim()) {
-		if (c in exists) {
-			pos2 += 6
-		} else {
-			exists.add(c)
-		}
-	}
-	for (c in listOf('r', 'v', 'b', 'g', 'y', 'o')) {
-		val wanted = map.getValue(c)
-		if (c in exists) {
+	override fun part1(): Any {
+		var pos = 0
+		for (c in input.trim()) {
+			val wanted = this.map.getValue(c)
 			do {
-				pos2++
-			} while ((pos2 - wanted + 6)%6 != 0)
+				pos++
+			} while ((pos - wanted + 6)%6 != 0)
 		}
+		return pos
 	}
-
-	return Pair(pos, pos2)
-}
-
-fun day2(input: String) {
-	//check(solve2("roygbv") == 2)
-	println(solve2("obbvb"))
-	println(solve2("roygbv"))
-	println(solve2("vbgyor"))
-	println(solve2("vvvvvv"))
-	println()
-	println(solve2("rybryb"))
-	println(solve2("vrvbvg"))
-	println(solve2("groovyyoyo"))
-	println(solve2("roygbvroygbvroygbv"))
-	println(solve2(input))
+	override fun part2(): Any {
+		var pos = 0
+		val exists = mutableSetOf<Char>()
+		for (c in input.trim()) {
+			if (c in exists) {
+				pos += 6
+			} else {
+				exists.add(c)
+			}
+		}
+		for (c in listOf('r', 'v', 'b', 'g', 'y', 'o')) {
+			val wanted = map.getValue(c)
+			if (c in exists) {
+				do {
+					pos++
+				} while ((pos - wanted + 6)%6 != 0)
+			}
+		}
+		return pos
+	}
+	override fun test() {
+		println(Day2().parseAnd("obbvb").part1())
+		println(Day2().parseAnd("roygbv").part1())
+		println(Day2().parseAnd("vbgyor").part1())
+		println(Day2().parseAnd("vvvvvv").part1())
+		println()
+		println(Day2().parseAnd("rybryb").part2())
+		println(Day2().parseAnd("vrvbvg").part2())
+		println(Day2().parseAnd("groovyyoyo").part2())
+		println(Day2().parseAnd("roygbvroygbvroygbv").part2())
+		println()
+	}
 }
 
 fun solve3(input: String): Pair<Int, Int> {
@@ -170,6 +170,13 @@ fun day4(input: String) {
 	println(solve4line1(list.joinToString("")))
 }
 
+fun solve5(input: String) {
+}
+
+fun day5(input: String) {
+	println(solve5("[9] [*9] [/2] [1->9] [oct] [bksp]"))
+}
+
 fun main(args: Array<String>) {
 	val day = args.getOrNull(0)?.toIntOrNull() ?: error("usage: 2026.kexe <day>")
 
@@ -180,11 +187,29 @@ fun main(args: Array<String>) {
 		.buffered()
 		.use { it.readString() }
 
+	var solver: DaySolver? = null
+
 	when (day) {
-		1 -> day1(content)
-		2 -> day2(content)
+		1 -> solver = Day1()
+		2 -> solver = Day2()
 		3 -> day3(content)
 		4 -> day4(content)
+		5 -> day5(content)
 		else -> println("unknown day")
 	}
+
+	println("Day $day")
+	solver?.test()
+	val parse = measureTime {
+		solver?.parse(content.trim())
+	}
+	println("Parsed ($parse)")
+	val result1 = measureTimedValue {
+		solver?.part1()
+	}
+	println("Part 1: ${result1.value} (${result1.duration})")
+	val result2 = measureTimedValue {
+		solver?.part2()
+	}
+	println("Part 2: ${result2.value} (${result2.duration})")
 }
