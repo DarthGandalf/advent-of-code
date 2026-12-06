@@ -22,9 +22,10 @@ fun main(args: Array<String>) {
 		::Day3,
 		::Day4,
 		::Day5,
+		::Day6,
 	)
 
-	val solver = solvers[day - 1]?.invoke() ?: error("unknown day $day")
+	val solver = solvers.getOrNull(day - 1)?.invoke() ?: error("unknown day $day")
 
 	println("Day $day")
 	solver.test()
