@@ -74,6 +74,6 @@ class Day5: DaySolver() {
 		return visited.sum()
 	}
 	override fun test() {
-		println(Day5().parseAnd("[9] [*9] [/2] [1->9] [oct] [bksp]").parts())
+		println(Day5().apply { parse("[9] [*9] [/2] [1->9] [oct] [bksp]") }.parts())
 	}
 }

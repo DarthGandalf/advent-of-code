@@ -38,14 +38,14 @@ class Day6 : DaySolver() {
 				line.add(-1)
 			}
 		}
-		for (i in 0..width-2) {
+		for (i in 0..<width-1) {
 			grid[0][i] = perimeter[i]
 			grid[i][width-1] = perimeter[i+width-1]
 			grid[width-1][width-1-i] = perimeter[i+2*(width-1)]
 			grid[width-1-i][0] = perimeter[i+3*(width-1)]
 		}
-		for (y in 1..width-2) {
-			for (x in 1..width-2) {
+		for (y in 1..<width-1) {
+			for (x in 1..<width-1) {
 				val neigh = grid[y-1][x]
 				val next = m[neigh]!!.filter { it in freeIds }.single()
 				grid[y][x] = next
@@ -57,8 +57,8 @@ class Day6 : DaySolver() {
 	}
 	override fun part2(): Any {
 		val pos = mutableMapOf<Int, Pair<Int, Int>>()
-		for (y in 0..grid.size-1) {
-			for (x in 0..grid.size-1) {
+		for (y in 0..<grid.size) {
+			for (x in 0..<grid.size) {
 				pos[grid[y][x]] = Pair(x, y)
 			}
 		}
@@ -66,17 +66,17 @@ class Day6 : DaySolver() {
 		val getX1: (Int) -> Int
 		val getY1: (Int) -> Int
 		if (abs(pos[1]!!.first - pos[3]!!.first) == 5) {
-			getX1 = { n: Int -> pos[n]!!.second }
-			getY1 = { n: Int -> pos[n]!!.first }
+			getX1 = { pos[it]!!.second }
+			getY1 = { pos[it]!!.first }
 		} else {
-			getX1 = { n: Int -> pos[n]!!.first }
-			getY1 = { n: Int -> pos[n]!!.second }
+			getX1 = { pos[it]!!.first }
+			getY1 = { pos[it]!!.second }
 		}
 		val getY2: (Int) -> Int
 		if (getY1(1) < getY1(3)) {
 			getY2 = getY1
 		} else {
-			getY2 = { n: Int -> -getY1(n) }
+			getY2 = { -getY1(it) }
 		}
 		val dy = getY2(1) - 30
 		val getY = { n: Int -> getY2(n) - dy }
@@ -91,7 +91,7 @@ class Day6 : DaySolver() {
 		return "${getX(2026)},${getY(2026)}"
 	}
 	override fun test() {
-		println(Day6().parseAnd("""
+		println(Day6().apply { parse("""
 			7-8
 			6-9,8
 			1-4,6
@@ -99,6 +99,6 @@ class Day6 : DaySolver() {
 			9-2,4
 			3-1
 			8-3
-		""".trimIndent()).part1())
+		""".trimIndent()) }.part1())
 	}
 }

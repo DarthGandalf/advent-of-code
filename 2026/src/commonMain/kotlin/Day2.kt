@@ -35,15 +35,15 @@ class Day2 : DaySolver() {
 		return pos
 	}
 	override fun test() {
-		println(Day2().parseAnd("obbvb").part1())
-		println(Day2().parseAnd("roygbv").part1())
-		println(Day2().parseAnd("vbgyor").part1())
-		println(Day2().parseAnd("vvvvvv").part1())
+		println(Day2().apply { parse("obbvb") }.part1())
+		println(Day2().apply { parse("roygbv") }.part1())
+		println(Day2().apply { parse("vbgyor") }.part1())
+		println(Day2().apply { parse("vvvvvv") }.part1())
 		println()
-		println(Day2().parseAnd("rybryb").part2())
-		println(Day2().parseAnd("vrvbvg").part2())
-		println(Day2().parseAnd("groovyyoyo").part2())
-		println(Day2().parseAnd("roygbvroygbvroygbv").part2())
+		println(Day2().apply { parse("rybryb") }.part2())
+		println(Day2().apply { parse("vrvbvg") }.part2())
+		println(Day2().apply { parse("groovyyoyo") }.part2())
+		println(Day2().apply { parse("roygbvroygbvroygbv") }.part2())
 		println()
 	}
 }

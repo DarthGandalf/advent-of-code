@@ -5,6 +5,8 @@ import kotlinx.io.readString
 import kotlin.time.measureTime
 import kotlin.time.measureTimedValue
 
+expect fun createPlatformSolver(day: Int): DaySolver?
+
 fun main(args: Array<String>) {
 	val day = args.getOrNull(0)?.toIntOrNull() ?: error("usage: 2026.kexe <day>")
 
@@ -23,9 +25,12 @@ fun main(args: Array<String>) {
 		::Day4,
 		::Day5,
 		::Day6,
+		null, // Day7 is jvm only
 	)
 
-	val solver = solvers.getOrNull(day - 1)?.invoke() ?: error("unknown day $day")
+	val solver = solvers.getOrNull(day - 1)?.invoke()
+		?: createPlatformSolver(day)
+		?: error("unknown day $day")
 
 	println("Day $day")
 	solver.test()

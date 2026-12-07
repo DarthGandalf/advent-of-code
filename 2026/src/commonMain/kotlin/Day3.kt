@@ -42,7 +42,18 @@ class Day3 : DaySolver() {
 		return result2
 	}
 	override fun test() {
-		println(Day3().parseAnd("#..#\n....\n....\n#..#").parts())
-		println(Day3().parseAnd(".#...\n....#\n.....\n#....\n...#.").parts())
+		println(Day3().apply { parse("""
+			#..#
+			....
+			....
+			#..#
+		""".trimIndent()) }.parts())
+		println(Day3().apply { parse("""
+			.#...
+			....#
+			.....
+			#....
+			...#.
+		""".trimIndent()) }.parts())
 	}
 }

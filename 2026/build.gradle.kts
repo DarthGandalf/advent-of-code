@@ -31,6 +31,10 @@ kotlin {
 	sourceSets {
         commonMain.dependencies {
             implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
+		}
+		jvmMain.dependencies {
+			implementation("io.ksmt:ksmt-core:0.6.7")
+			implementation("io.ksmt:ksmt-z3:0.6.7")
         }
     }
 }
