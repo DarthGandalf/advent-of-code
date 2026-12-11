@@ -26,6 +26,8 @@ fun main(args: Array<String>) {
 		::Day5,
 		::Day6,
 		null, // Day7 is jvm only
+		::Day8,
+		::Day9,
 	)
 
 	val solver = solvers.getOrNull(day - 1)?.invoke()

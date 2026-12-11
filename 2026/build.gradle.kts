@@ -4,6 +4,7 @@ import org.gradle.jvm.tasks.Jar
 
 plugins {
     kotlin("multiplatform") version "2.5.0"
+	kotlin("plugin.serialization") version "2.5.0"
 }
 
 repositories {
@@ -31,6 +32,7 @@ kotlin {
 	sourceSets {
         commonMain.dependencies {
             implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
+			implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 		}
 		jvmMain.dependencies {
 			implementation("io.ksmt:ksmt-core:0.6.7")
